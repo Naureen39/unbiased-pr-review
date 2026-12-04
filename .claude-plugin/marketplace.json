@@ -1,0 +1,14 @@
+{
+  "name": "unbiased-pr-review",
+  "description": "Pre-PR code review that runs its judgment in fresh contexts",
+  "owner": {
+    "name": "unbiased-pr-review"
+  },
+  "plugins": [
+    {
+      "name": "unbiased-pr-review",
+      "source": "./",
+      "description": "Reviews a branch before you open a PR, in reviewer subagents that never saw the authoring session."
+    }
+  ]
+}

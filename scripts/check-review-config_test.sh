@@ -28,9 +28,9 @@ scaffold() {
 }
 
 expect() {
-    local label="$1" want_status="$2" want_text="$3" dir="$4"
+    local label="$1" want_status="$2" want_text="$3" dir="$4" flag="${5:-}"
     local out status
-    out=$("$guard" "$dir" 2>&1)
+    out=$("$guard" ${flag:+"$flag"} "$dir" 2>&1)
     status=$?
     if [ "$status" != "$want_status" ]; then
         echo "FAIL $label: exit $status, want $want_status"
@@ -88,6 +88,24 @@ rmdir "$tmp/plugin-layout/.claude/agents" "$tmp/plugin-layout/.claude/skills/dem
       "$tmp/plugin-layout/.claude/skills" 2>/dev/null
 git -C "$tmp/plugin-layout" add -A >/dev/null 2>&1
 expect "the plugin-standard agents/ and skills/ layout is found too" 0 "review config consistent" "$tmp/plugin-layout"
+
+scaffold "$tmp/skill-dir-mismatch"
+mv "$tmp/skill-dir-mismatch/.claude/skills/demo" "$tmp/skill-dir-mismatch/.claude/skills/renamed"
+git -C "$tmp/skill-dir-mismatch" add -A >/dev/null 2>&1
+expect "a skill whose directory differs from its name fails" 1 "does not match directory" "$tmp/skill-dir-mismatch"
+
+scaffold "$tmp/dead-link"
+printf '%s\n' '| [`ghost.md`](.claude/rules/ghost.md) | ghost |' >> "$tmp/dead-link/CLAUDE.md"
+git -C "$tmp/dead-link" add -A >/dev/null 2>&1
+expect "a root guide link to a missing rule fails" 1 "which does not exist" "$tmp/dead-link"
+
+scaffold "$tmp/strict-match"
+expect "--strict-globs passes when every glob matches a tracked file" 0 "review config consistent" "$tmp/strict-match" --strict-globs
+
+scaffold "$tmp/strict-miss"
+printf '%s\n' '---' 'paths:' '  - "**/*.zzz"' '---' '# Demo rule' > "$tmp/strict-miss/.claude/rules/demo.md"
+git -C "$tmp/strict-miss" add -A >/dev/null 2>&1
+expect "--strict-globs fails on a glob that matches no tracked file" 1 "matches no tracked file" "$tmp/strict-miss" --strict-globs
 
 expect "a directory that is not a git work tree is an operational error" 2 "not a git work tree" "$tmp"
 

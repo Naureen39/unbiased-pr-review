@@ -244,6 +244,7 @@ unbiased-pr-review/
 |-- docs/
 |   |-- design.md                     the protocol phase by phase, and why each phase is shaped so
 |   |-- failure-handling.md           validation, retries, logging, what a human sees
+|   |-- faq.md                        short answers to the common questions
 |   |-- writing-a-reviewer.md         adding a reviewer, and wording a description that triggers
 |   `-- decisions/adr-001-*.md        the isolated-context decision record
 `-- AGENTS.md                         this repo's own root guide
